@@ -1,0 +1,4 @@
+---
+const { texto } = Astro.props as { texto: string };
+---
+<span class="rola"><span class="so-leitor">{texto}</span><span aria-hidden="true" class="rola-in">{[...texto].map((l, i) => <span style={`--i:${i}`} data-l={l === ' ' ? '\u00a0' : l}>{l === ' ' ? '\u00a0' : l}</span>)}</span></span>

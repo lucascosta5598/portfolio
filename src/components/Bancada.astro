@@ -1,0 +1,12 @@
+---
+// Esquema do raciocínio usado no monitor de conexão. Não mostra medição nenhuma.
+const pontos = ['Roteador', 'Cloudflare', 'Google'];
+const casos = [[0, 'O roteador não responde', 'Procurar entre o computador e o roteador'], [1, 'Só o roteador responde', 'Conferir WAN, modem e provedor'], [3, 'Todos respondem', 'A conexão está de pé: olhar o serviço']] as const;
+---
+<div class="bancada" role="group" aria-label="Como achar o trecho com defeito na conexão">
+  <div class="bn-cab" aria-hidden="true"><span>Computador</span>{pontos.map((p) => <span>{p}</span>)}</div>
+  {casos.map(([n, sinal, conclusao], k) => <div class="bn-caso" style={`--n:${n};--k:${k}`}>
+    <div class="bn-fio" aria-hidden="true"><b></b>{pontos.map((_, i) => <b class:list={[i >= n && 'nao']}></b>)}<i></i></div>
+    <p><span>{sinal}.</span> <strong>{conclusao}</strong></p>
+  </div>)}
+</div>

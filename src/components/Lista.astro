@@ -1,0 +1,5 @@
+---
+import { perfil, telasDe, textoSobre } from '../lib/dados';
+---
+<ul class="lista" data-lista>{perfil.projetos.map((p) => { const t = telasDe(p.slug)[0]; return <li><a href={`/projetos/${p.slug}/`} data-titulo={p.nome} data-img={t?.src} style={`--cor:${p.cor};--txt:${textoSobre(p.cor)}`}><span class="n">{p.nome}</span><span>{p.tipo}</span><span class="s">{p.status}</span></a></li>; })}</ul>
+<div id="espia" aria-hidden="true"><img alt="" /></div>

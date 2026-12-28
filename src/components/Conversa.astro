@@ -1,0 +1,15 @@
+---
+const falas = [
+  ['c', 'Oi, boa noite! Vocês têm data livre em março?'],
+  ['r', 'Olá! Aqui é o atendimento automático. Escolha um número:\n1. Ver espaços\n2. Datas e agenda\n3. Valores\n9. Falar com uma pessoa'],
+  ['c', '2'],
+  ['r', 'Certo. Me diga o dia que você quer consultar, por exemplo 14/03.'],
+  ['c', 'Prefiro falar com alguém'],
+  ['r', 'Sem problema. Já avisei a equipe e vou ficar em silêncio nesta conversa.'],
+  ['p', 'Oi! Aqui é a Marina, da equipe. Março está quase todo livre. Qual dia você quer?'],
+];
+---
+<div class="quadro q-celular conversa" data-ui data-conversa role="img" aria-label="Simulação de conversa: o robô mostra o menu, o cliente pede uma pessoa, o robô para e a atendente assume.">
+  <div class="cv-topo"><b>Espaço de eventos</b><span data-estado>Atendimento automático</span></div>
+  <div class="cv-corpo">{falas.map(([q, t]) => <p class={'f-' + q}>{t}</p>)}</div>
+</div>

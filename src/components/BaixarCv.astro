@@ -1,0 +1,8 @@
+---
+import { cv } from '../lib/dados';
+const { onde = 'topo' } = Astro.props as { onde?: 'topo' | 'rodape' };
+---
+<details class:list={['bcv', 'bcv-' + onde]} data-bcv>
+  <summary>Baixar currículo</summary>
+  <div><a href={cv.dev} download>Desenvolvimento de software</a><a href={cv.suporte} download>Suporte, redes e CFTV</a></div>
+</details>

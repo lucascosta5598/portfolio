@@ -1,0 +1,39 @@
+---
+import Base from '../../layouts/Base.astro';
+import Quadro from '../../components/Quadro.astro';
+import Conversa from '../../components/Conversa.astro';
+import { perfil, telasDe, demoDe, legendaDe, tamTitulo, tamCelular, textoSobre, type Projeto } from '../../lib/dados';
+export const getStaticPaths = () => perfil.projetos.map((p, i, l) => ({ params: { slug: p.slug }, props: { p, prox: l[(i + 1) % l.length] } }));
+const { p, prox } = Astro.props as { p: Projeto; prox: Projeto };
+const ts = telasDe(p.slug), k = ts[0]?.tipo, vistas = k === 'celular' || k === 'video' ? ts.slice(0, 3) : ts.slice(0, 1), resto = ts.slice(vistas.length);
+const { links, versao } = p as { links?: { rotulo: string; url: string }[]; versao?: string };
+const vai = links?.length ? links.map((l) => [`Abrir ${l.rotulo}`, l.url]) : p.link ? [[p.link.includes('github.com') ? 'Ver código' : 'Abrir no ar', p.link]] : [];
+const ficha = [['Tipo', p.tipo], ['Situação', p.status], ['Desde', p.inicio], ['Versão', versao]].filter(([, v]) => v);
+const demo = demoDe(p.slug);
+const larg = (t: { tipo: string }, i: number) => t.tipo === 'celular' ? 'terco' : resto.length === 1 || (resto.length % 2 === 1 && i === 0) ? 'larga' : 'meia';
+// serviço ou conhecimento: explica o que eu faço, sem problema nem decisão
+const servicos = (p as any).servicos as { nome: string; texto: string }[] | undefined;
+const refs = (p as any).referencias as { videos: { nome: string; arq: string }[] } | undefined;
+const linhas = servicos ? servicos.map((s) => [s.nome, s.texto]) : [['Problema', p.problema], ['Minha parte', p.papel]];
+---
+<Base titulo={p.nome} descricao={p.chamada} tema="cor" topo={textoSobre(p.cor)}>
+  <article style={`--cor:${p.cor};--txt:${textoSobre(p.cor)};--tam:${tamTitulo(p.nome, 15, 92)};--tamc:${tamCelular(p.nome)}`}>
+    <div class="pj-topo"><a class="voltar texto-link" href="/projetos/" data-titulo="Projetos">Todos os projetos</a><h1>{p.nome}</h1>
+      <div class="pj-info"><div><p class="frase">{p.chamada}</p>{vai.length > 0 && <div class="pj-links">{vai.map(([r, u]) => <a class="botao claro" href={u} rel="noopener">{r}</a>)}</div>}</div><dl class="pj-meta">{ficha.map(([r, v]) => <div><dt>{r}</dt><dd>{v}</dd></div>)}</dl></div>
+      <div class="pj-vista" data-vista>{p.slug === 'ayco-traker' ? <Conversa /> : vistas.map((t) => <Quadro tela={t} titulo={p.nome} pressa tam="80vw" />)}</div>
+    </div>
+    <div class:list={['papel', servicos && 'pj-serv']}>
+      {legendaDe(p.slug) && <p class="legenda" style="padding:0 var(--margem)">{legendaDe(p.slug)}</p>}
+      {linhas.map(([h, t]) => <section class="pj-bloco"><h2 data-sobe>{h}</h2><p class="corpo" data-sobe>{t}</p></section>)}
+      {demo && <section class="pj-bloco"><h2 data-sobe>O app em uso</h2><figure class="demo"><video controls playsinline preload="none" poster={demo.poster} width="540" height="1200" aria-label={`${demo.legenda}: ${p.nome}`}><source src={demo.v} type="video/mp4" /></video><figcaption class="legenda">{demo.legenda}</figcaption></figure></section>}
+      {p.decisao && <section class="decisao" data-escuro><h2 data-sobe>Uma decisão difícil</h2><p data-palavras>{p.decisao}</p></section>}
+      {p.entregue.length > 0 && <section class="pj-bloco"><h2 data-sobe>O que está pronto</h2><ul class="entregue">{p.entregue.map((e) => <li data-sobe>{e}</li>)}</ul></section>}
+      {p.numeros.length > 0 && <section class="pj-bloco"><h2 data-sobe>Em números</h2><div class="nums">{p.numeros.map((n) => <p data-sobe><b>{n.valor}</b><span>{n.rotulo}</span></p>)}</div></section>}
+      <section class="pj-bloco"><h2 data-sobe>{servicos ? 'Em resumo' : 'Tecnologias'}</h2><ul class="chips" data-sobe>{p.stack.map((s) => <li>{s}</li>)}</ul></section>
+      {resto.length > 0 && <section class:list={['telas', resto[0].tipo === 'celular' && 'cel']}><h2 data-sobe>Mais telas</h2>{resto.map((t, i) => <div class={larg(t, i)} data-sobe><Quadro tela={t} titulo={p.nome} tam={larg(t, i) === 'larga' ? '96vw' : '48vw'} /></div>)}</section>}
+      {refs && <section class="refs" aria-label="Vídeos">
+        <div class="refs-grade">{refs.videos.map((v) => <video controls playsinline preload="none" poster={`/projetos/referencias/${v.arq}.webp`} width="1280" height="720" aria-label={`Filme conceito: ${v.nome}`} data-ref data-sobe><source src={`/projetos/referencias/${v.arq}.mp4`} type="video/mp4" /></video>)}</div></section>}
+    </div>
+    <a class="prox" href={`/projetos/${prox.slug}/`} data-titulo={prox.nome} style={`--cor:${prox.cor};--txt:${textoSobre(prox.cor)};--tam:${tamTitulo(prox.nome, 13, 90)};--tamc:${tamCelular(prox.nome)}`}><p>{(prox as any).servico ? 'Veja também' : 'Próximo projeto'}</p><span class="grande">{prox.nome}</span></a>
+  </article>
+</Base>

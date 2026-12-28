@@ -1,0 +1,8 @@
+---
+// Mostra o gesto que move a página. Some depois do primeiro uso.
+const { mouse, toque, lado = false } = Astro.props as { mouse: string; toque: string; lado?: boolean };
+---
+<div class:list={['dica', lado && 'lado']} aria-hidden="true">
+  {mouse && <span class="d-mouse"><i class="rato"><b></b></i>{mouse}</span>}
+  {toque && <span class="d-toque"><i class="dedo"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M9 2.8a1.9 1.9 0 0 1 3.8 0v7l5.6 1.1c1.2.25 2 1.3 1.9 2.5l-.5 4.6c-.2 2.2-1.6 4-4 4h-3.6c-1.4 0-2.6-.7-3.4-1.8l-4.3-6c-.6-.9-.4-2 .5-2.6.8-.5 1.7-.4 2.4.2L9 13.3z"/></svg></i>{toque}</span>}
+</div>
