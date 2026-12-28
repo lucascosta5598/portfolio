@@ -17,7 +17,7 @@ const refs = (p as any).referencias as { videos: { nome: string; arq: string }[]
 const linhas = servicos ? servicos.map((s) => [s.nome, s.texto]) : [['Problema', p.problema], ['Minha parte', p.papel]];
 ---
 <Base titulo={p.nome} descricao={p.chamada} tema="cor" topo={textoSobre(p.cor)}>
-  <article style={`--cor:${p.cor};--txt:${textoSobre(p.cor)};--tam:${tamTitulo(p.nome, 15, 92)};--tamc:${tamCelular(p.nome)}`}>
+  <article style={`--cor:${p.cor};--num:${(p as any).corClara ? '#07080b' : p.cor};--txt:${textoSobre(p.cor)};--tam:${tamTitulo(p.nome, 15, 92)};--tamc:${tamCelular(p.nome)}`}>
     <div class="pj-topo"><a class="voltar texto-link" href="/projetos/" data-titulo="Projetos">Todos os projetos</a><h1>{p.nome}</h1>
       <div class="pj-info"><div><p class="frase">{p.chamada}</p>{vai.length > 0 && <div class="pj-links">{vai.map(([r, u]) => <a class="botao claro" href={u} rel="noopener">{r}</a>)}</div>}</div><dl class="pj-meta">{ficha.map(([r, v]) => <div><dt>{r}</dt><dd>{v}</dd></div>)}</dl></div>
       <div class="pj-vista" data-vista>{p.slug === 'ayco-traker' ? <Conversa /> : vistas.map((t) => <Quadro tela={t} titulo={p.nome} pressa tam="80vw" />)}</div>

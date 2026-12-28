@@ -53,7 +53,7 @@ const grupos = [['No dia a dia', perfil.competencias.pratica], ['Nos projetos', 
     <div class="fixo"><div class="trilha" tabindex="-1">
       <div class="painel intro"><h2 id="t-projetos">Projetos</h2><p class="frase">{situa}</p></div>
       {dest.map((p) => { const ts = telasDe(p.slug), cel = ts[0]?.tipo === 'celular', vid = ts[0]?.tipo === 'video'; const tam = tamTitulo(p.nome, 8.8, 84); return (
-        <article class="painel" style={`--cor:${p.cor};--tam:${tam};--tm:${p.nome.length > 24 ? 8.6 : 11}`}>
+        <article class="painel" style={`--cor:${p.cor};--txt:${(p as any).corClara ? '#07080b' : '#fff'};--tam:${tam};--tm:${p.nome.length > 24 ? 8.6 : 11}`}>
           <h3 class="t-painel">{p.nome}</h3>
           <div class="campo"><span class="t-painel" aria-hidden="true">{p.nome}</span><div class:list={['vista', cel && 'v-celular', vid && 'v-video']}>{ts.slice(0, cel || vid ? 3 : 1).map((t) => <Quadro tela={t} titulo={p.nome} />)}</div><p class="legenda">{legendaDe(p.slug)}</p></div>
           <div class="p-lado"><p class="frase">{p.chamada}</p><dl><dt class="so-leitor">Tipo</dt><dd>{p.tipo}</dd><dt class="so-leitor">Situação</dt><dd class="st">{p.status}</dd></dl><a class="botao" href={`/projetos/${p.slug}/`} data-titulo={p.nome}>{(p as any).servico ? 'Ver o que eu faço' : 'Ver o projeto'}<span class="so-leitor"> {p.nome}</span></a></div>

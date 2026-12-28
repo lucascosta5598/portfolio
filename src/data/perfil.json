@@ -316,6 +316,81 @@
       "pasta": "traker"
     },
     {
+      "slug": "jumper",
+      "nome": "Jumper",
+      "tipo": "Aplicativo para Windows",
+      "ano": "2026",
+      "inicio": "08/2026",
+      "status": "Primeira versão, sem contas reais",
+      "destaque": true,
+      "cor": "#C6F31A",
+      "corClara": true,
+      "chamada": "O afiliado vê quanto lucrou, não só quanto vendeu.",
+      "problema": "Quem divulga produto como afiliado controla ofertas, links, vídeos e comissões em lugares separados, e o custo de cada campanha some na conta.",
+      "papel": "Defini as regras do produto, conduzi o desenvolvimento e testei. O código foi escrito com apoio de Claude Code e Codex.",
+      "decisao": "Antes de qualquer chamada paga, o aplicativo confere o limite de gasto do dia, do mês e da campanha. As senhas ficam no cofre do Windows, fora do banco de dados.",
+      "entregue": [
+        "Cadastro e importação de produtos, com nota explicada na tela",
+        "Campanhas e fila de revisão do conteúdo",
+        "Vídeo vertical gerado no próprio computador",
+        "Links rastreados, vendas, comissões, custos e lucro"
+      ],
+      "limite": "",
+      "stack": [
+        "TypeScript",
+        "React",
+        "Electron",
+        "SQLite",
+        "Drizzle",
+        "Vitest"
+      ],
+      "numeros": [
+        {
+          "valor": "66",
+          "rotulo": "testes automatizados"
+        }
+      ],
+      "link": "https://github.com/lucascosta5598/jumper",
+      "pasta": "jumper"
+    },
+    {
+      "slug": "liveloop",
+      "nome": "LiveLoop",
+      "tipo": "Aplicativo para Windows",
+      "ano": "2026",
+      "inicio": "08/2026",
+      "status": "Em desenvolvimento",
+      "destaque": true,
+      "cor": "#D94FF0",
+      "corClara": true,
+      "chamada": "O presente de quem assiste à live vira ação dentro do jogo.",
+      "problema": "Em uma live interativa, vários presentes chegam juntos. O jogo precisa responder a cada um na ordem certa, sem repetir e sem travar.",
+      "papel": "Defini as regras do produto, conduzi o desenvolvimento e testei. O código foi escrito com apoio de Claude Code e Codex. Hoje os presentes são simulados: a ligação com o TikTok ainda não existe.",
+      "decisao": "O robô que joga só pega um atalho quando ainda existe um caminho de fuga. Para quem assiste parece arriscado, mas a saída já foi calculada.",
+      "entregue": [
+        "Robô que joga a cobra sozinho",
+        "Simulador de presentes com fila e prioridade",
+        "Preparação de cenas no OBS",
+        "Perfis, diagnóstico e recuperação de falhas"
+      ],
+      "limite": "",
+      "stack": [
+        "Python",
+        "Tkinter",
+        "SQLite",
+        "Godot 4",
+        "OBS WebSocket"
+      ],
+      "numeros": [
+        {
+          "valor": "68",
+          "rotulo": "testes automatizados"
+        }
+      ],
+      "link": "https://github.com/lucascosta5598/liveloop",
+      "pasta": "liveloop"
+    },
+    {
       "slug": "sites",
       "nome": "Sites e sistemas para negócios locais",
       "tipo": "Sites e sistemas sob medida",
