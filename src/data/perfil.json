@@ -1,0 +1,549 @@
+{
+  "_leia": "Fonte única do site e do currículo. Campo vazio fica oculto no site e no currículo. Não preencha com suposição.",
+  "nome": "Lucas Costa",
+  "nomeCompleto": "Lucas Costa Miguel",
+  "cargo": "Software, redes e segurança eletrônica",
+  "frase": "Do cabo ao código.",
+  "resumo": "Estudo Engenharia de Software, crio sistemas e sites para empresas e instalo redes, câmeras e alarmes.",
+  "cidade": "Sabará",
+  "estado": "Minas Gerais",
+  "disponibilidade": "Aberto a estágio, vaga júnior e suporte técnico",
+  "contato": {
+    "email": "lucascosta5598@gmail.com",
+    "whatsapp": "",
+    "linkedin": "",
+    "github": "https://github.com/lucascosta5598"
+  },
+  "fotos": {
+    "retrato": "/fotos/retrato.png",
+    "sobre": "/fotos/sobre.jpg",
+    "menu": "/fotos/menu.jpg",
+    "bancada": "/fotos/bancada.jpg"
+  },
+  "sobre": [
+    "Trabalho com tecnologia do cabo ao código: monto computadores, instalo redes e câmeras e crio sistemas e sites para empresas.",
+    "Fundei três empresas, a Zyron, a Vigilax e a AYCO. Sou técnico em Informática, tenho NR-10 e NR-35 e curso Engenharia de Software na PUC Minas.",
+    "Começo pela rotina de quem vai usar. Só depois vêm a tela, o banco de dados e o cabo."
+  ],
+  "formacao": [
+    {
+      "curso": "Bacharelado em Engenharia de Software",
+      "instituicao": "PUC Minas",
+      "situacao": "Em andamento",
+      "periodo": "",
+      "previsao": "2029"
+    },
+    {
+      "curso": "Técnico em Informática",
+      "instituicao": "COTEMIG",
+      "situacao": "Concluído",
+      "ano": "2023"
+    }
+  ],
+  "metodo": [
+    {
+      "titulo": "Ouvir",
+      "texto": "Converso com quem vai usar e escrevo as regras antes de qualquer tela."
+    },
+    {
+      "titulo": "Montar",
+      "texto": "Divido em entregas pequenas, para quem usa testar e opinar cedo."
+    },
+    {
+      "titulo": "Testar",
+      "texto": "Testo no aparelho de verdade antes de entregar."
+    },
+    {
+      "titulo": "Publicar",
+      "texto": "Coloco no ar, acompanho o erro real e testo a correção."
+    }
+  ],
+  "camadas": [
+    {
+      "nome": "Hardware",
+      "texto": "Montagem, manutenção e diagnóstico de computadores, BIOS/UEFI, Secure Boot e TPM.",
+      "itens": [
+        "Montagem de PCs",
+        "Diagnóstico",
+        "BIOS/UEFI"
+      ]
+    },
+    {
+      "nome": "Rede e câmeras",
+      "texto": "Câmeras, alarmes e concertinas, cabeamento, redes locais, Wi-Fi e configuração de MikroTik.",
+      "itens": [
+        "CFTV",
+        "Alarmes",
+        "Cabeamento",
+        "MikroTik"
+      ]
+    },
+    {
+      "nome": "Sistema",
+      "texto": "Windows no dia a dia, scripts em PowerShell, Docker e serviços rodando em máquina própria.",
+      "itens": [
+        "Windows",
+        "PowerShell",
+        "Docker"
+      ]
+    },
+    {
+      "nome": "Servidor e dados",
+      "texto": "APIs, filas, webhooks e bancos na Cloudflare e em PostgreSQL.",
+      "itens": [
+        "Node.js",
+        "PostgreSQL",
+        "Cloudflare Workers",
+        "D1"
+      ]
+    },
+    {
+      "nome": "Aplicativo",
+      "texto": "Windows, Android e web, com login, permissões e cobrança.",
+      "itens": [
+        "C# WPF",
+        "Kotlin Compose",
+        "React",
+        "TypeScript"
+      ]
+    }
+  ],
+  "competencias": {
+    "pratica": [
+      "Montagem e manutenção de computadores",
+      "Redes locais e cabeamento",
+      "CFTV e segurança eletrônica",
+      "Alarmes e concertinas",
+      "MikroTik",
+      "Windows",
+      "Suporte ao usuário",
+      "Atendimento ao cliente",
+      "Levantamento de requisitos",
+      "Testes de aplicativos",
+      "Gestão de tráfego",
+      "Motion design e edição de vídeo",
+      "Inteligência artificial no dia a dia"
+    ],
+    "projetos": [
+      "C# / .NET (WPF)",
+      "TypeScript",
+      "React",
+      "Node.js",
+      "Kotlin / Jetpack Compose",
+      "Python",
+      "Modelagem de banco de dados",
+      "SQL / PostgreSQL",
+      "Cloudflare Workers e D1",
+      "Docker",
+      "Git",
+      "Mercado Pago",
+      "WhatsApp (Evolution API)"
+    ]
+  },
+  "projetos": [
+    {
+      "slug": "ayco-lounge-car",
+      "nome": "AYCO Lounge Car",
+      "tipo": "Sistema para Windows",
+      "ano": "2026",
+      "inicio": "09/2026",
+      "status": "Em piloto",
+      "destaque": true,
+      "cor": "#006BDB",
+      "chamada": "A loja de carros inteira em uma janela.",
+      "problema": "Revendas pequenas controlam estoque, consignação, contratos e clientes em papel, planilha e WhatsApp separados.",
+      "papel": "Fundador. Levantei as rotinas com a revenda, defini as regras de venda, consignação e permissões, conduzi o desenvolvimento e testei cada versão.",
+      "decisao": "Separei visita, clique, lead e venda como eventos diferentes, e venda realizada de valor recebido. Dá mais trabalho, mas o dono da loja para de confundir movimento com dinheiro.",
+      "entregue": [
+        "Estoque, vendas, contratos em PDF, financeiro, agenda e equipe com permissões",
+        "Atendimento de WhatsApp dentro do aplicativo",
+        "Site da loja ligado ao estoque",
+        "Assinatura por Pix e cartão com Mercado Pago"
+      ],
+      "limite": "",
+      "stack": [
+        "C#",
+        ".NET 10 WPF",
+        "TypeScript",
+        "PostgreSQL",
+        "Cloudflare",
+        "Mercado Pago"
+      ],
+      "numeros": [
+        {
+          "valor": "47",
+          "rotulo": "etapas de evolução do banco de dados"
+        }
+      ],
+      "link": "",
+      "pasta": "lounge",
+      "versao": "0.5.32"
+    },
+    {
+      "slug": "tento",
+      "nome": "Tento",
+      "tipo": "Aplicativo Android",
+      "ano": "2026",
+      "inicio": "04/2026",
+      "status": "Em piloto",
+      "destaque": true,
+      "cor": "#F26A1B",
+      "chamada": "O motorista de aplicativo descobre quanto sobra de verdade.",
+      "problema": "Quem dirige por aplicativo vê o faturamento, mas não enxerga combustível, manutenção e parcela do carro saindo dele.",
+      "papel": "Idealizador e responsável pelo produto. Defini as regras de cálculo, o radar de ofertas e os critérios de aprovação, conduzi o desenvolvimento e testei no celular.",
+      "decisao": "O Radar lê a oferta da corrida na tela do Android. Quando não reconhece valor e distância com confiança, ele não mostra nada, para não passar uma conta errada.",
+      "entregue": [
+        "Diário de ganhos, manutenção, metas e dívidas",
+        "Radar que compara ganho por km e por hora",
+        "Orçamento de corrida particular em PDF",
+        "Versão web e painel administrativo"
+      ],
+      "limite": "",
+      "stack": [
+        "Kotlin",
+        "Jetpack Compose",
+        "React",
+        "TypeScript",
+        "Cloudflare D1",
+        "OCR no aparelho"
+      ],
+      "numeros": [
+        {
+          "valor": "171",
+          "rotulo": "testes automatizados no app Android"
+        }
+      ],
+      "link": "",
+      "pasta": "tento",
+      "versao": "0.9.73"
+    },
+    {
+      "slug": "nexotrader",
+      "nome": "NexoTrader",
+      "tipo": "Automação em Python",
+      "ano": "2026",
+      "inicio": "07/2026",
+      "status": "Ambiente de demonstração",
+      "destaque": true,
+      "cor": "#0B8F63",
+      "chamada": "Automação de operações que para sozinha quando uma regra falha.",
+      "problema": "Automatizar ordens é fácil. Difícil é garantir que o robô pare na hora certa e explique o que fez.",
+      "papel": "Idealizador. Defini travas, limites e fluxo de operação, conduzi o desenvolvimento e acompanhei os testes em conta demo.",
+      "decisao": "O aplicativo só inicia se a conta for de demonstração, o volume respeitar o ativo e existir limite de perda. Ele também não desliga o computador com posição aberta.",
+      "entregue": [
+        "Aplicativo de Windows ligado ao MetaTrader 5",
+        "Histórico, análises e validação por períodos",
+        "Avisos e comandos pelo Telegram",
+        "Controle de energia e Wake-on-LAN"
+      ],
+      "limite": "",
+      "stack": [
+        "Python",
+        "PySide6",
+        "MetaTrader 5",
+        "scikit-learn",
+        "Telegram",
+        "Cloudflare Workers"
+      ],
+      "numeros": [
+        {
+          "valor": "231",
+          "rotulo": "testes automatizados no projeto"
+        }
+      ],
+      "link": "",
+      "pasta": "nexotrader"
+    },
+    {
+      "slug": "ayco-core",
+      "nome": "AYCO Core Enterprise",
+      "tipo": "Sistema interno",
+      "ano": "2026",
+      "inicio": "09/2026",
+      "status": "Em uso interno",
+      "destaque": true,
+      "cor": "#6D28D9",
+      "chamada": "O painel que administra todos os outros produtos.",
+      "problema": "Com mais de um produto, cliente, contrato, instalação e cobrança viram cadastros repetidos.",
+      "papel": "Fundador e usuário. Modelei empresa, contratação, instalação e complemento, conduzi o desenvolvimento e aprovei cada fluxo.",
+      "decisao": "Quando um custo não foi medido, a tela mostra “Sem medição”, nunca zero. Zero seria uma informação falsa.",
+      "entregue": [
+        "Cadastro guiado por produto e plano",
+        "Planos, faturas e consumo por empresa",
+        "Acessos e gestores",
+        "Conexões de WhatsApp por instalação"
+      ],
+      "limite": "",
+      "stack": [
+        "C#",
+        ".NET WPF",
+        "TypeScript",
+        "PostgreSQL",
+        "Mercado Pago"
+      ],
+      "numeros": [],
+      "link": "",
+      "pasta": "core"
+    },
+    {
+      "slug": "ayco-traker",
+      "nome": "AYCO Traker",
+      "tipo": "Atendimento no WhatsApp",
+      "ano": "2026",
+      "inicio": "2026",
+      "status": "Piloto em número de teste",
+      "destaque": false,
+      "cor": "#1E9E5A",
+      "chamada": "Atendimento que responde na hora e sabe a hora de chamar gente.",
+      "problema": "Pequenos negócios perdem conversa fora do horário e repetem as mesmas respostas o dia todo.",
+      "papel": "Fundador. Desenhei o fluxo de conversa do primeiro piloto e as regras de transferência para uma pessoa, e conduzi o desenvolvimento.",
+      "decisao": "O robô usa menus e respostas prontas. É previsível, e a dona do negócio sabe exatamente o que será dito.",
+      "entregue": [
+        "Menus, arquivos e agenda pelo WhatsApp",
+        "Pausa automática quando uma pessoa responde",
+        "Portal separado para cada empresa",
+        "Chaves guardadas com criptografia"
+      ],
+      "limite": "",
+      "stack": [
+        "Node.js",
+        "Evolution API",
+        "n8n",
+        "Webhooks"
+      ],
+      "numeros": [],
+      "link": "",
+      "pasta": "traker"
+    },
+    {
+      "slug": "sites",
+      "nome": "Sites e sistemas para negócios locais",
+      "tipo": "Sites e sistemas sob medida",
+      "ano": "2026",
+      "inicio": "",
+      "status": "Dois no ar com link",
+      "destaque": true,
+      "cor": "#B4532A",
+      "chamada": "Site e sistema sob medida para quem ainda vive do boca a boca.",
+      "problema": "Muito comércio de bairro tem pouco contato com redes sociais e internet. O cliente procura, não acha, e o controle do negócio fica no papel.",
+      "papel": "Converso com o dono, entendo a rotina e desenvolvo o site ou o sistema sob medida: atendimento, conteúdo, direção visual e publicação, pela Zyron Tecnologia e pela AYCO.",
+      "decisao": "O site da Sabará Veículos lê o mesmo estoque do sistema da loja. Assim ninguém cadastra o carro duas vezes.",
+      "entregue": [
+        "Sabará Veículos: catálogo de carros com fotos e contato",
+        "Hinovare Imóveis: catálogo de imóveis",
+        "Lara Sthefany Beauty: site autoral de maquiagem e fotografia",
+        "AYCO: site institucional"
+      ],
+      "limite": "",
+      "stack": [
+        "React",
+        "TypeScript",
+        "Cloudflare",
+        "Netlify"
+      ],
+      "numeros": [
+        {
+          "valor": "3",
+          "rotulo": "sites para clientes, além do site da própria AYCO"
+        }
+      ],
+      "link": "https://sabaraveiculos.com.br",
+      "pasta": "sites",
+      "links": [
+        {
+          "rotulo": "Sabará Veículos",
+          "url": "https://sabaraveiculos.com.br"
+        },
+        {
+          "rotulo": "AYCO",
+          "url": "https://aycosolucoes.com.br"
+        }
+      ]
+    },
+    {
+      "slug": "trafego-e-criativos",
+      "nome": "Tráfego e criativos",
+      "tipo": "Marketing digital",
+      "ano": "2026",
+      "inicio": "",
+      "status": "Conhecimento",
+      "destaque": true,
+      "servico": true,
+      "cor": "#7C3AED",
+      "chamada": "Anúncio que chama atenção e chega em quem interessa.",
+      "problema": "",
+      "papel": "",
+      "decisao": "",
+      "entregue": [],
+      "limite": "",
+      "numeros": [],
+      "link": "",
+      "pasta": "criativos",
+      "servicos": [
+        {
+          "nome": "Gestão de tráfego",
+          "texto": "Conhecimento em campanhas pagas: definir o público, preparar o anúncio e acompanhar o resultado."
+        },
+        {
+          "nome": "Motion design",
+          "texto": "Criativos animados para anúncios e redes sociais, em 2D e 3D."
+        },
+        {
+          "nome": "Edição de vídeo",
+          "texto": "Corte, legenda, narração e trilha, com apoio de ferramentas de inteligência artificial."
+        },
+        {
+          "nome": "Inteligência artificial",
+          "texto": "Grande domínio no uso do dia a dia: pesquisa, texto, imagem, vídeo, voz, automação e desenvolvimento."
+        }
+      ],
+      "stack": [
+        "Remotion",
+        "Blender",
+        "After Effects",
+        "Ferramentas de IA"
+      ]
+    },
+    {
+      "slug": "bancada",
+      "nome": "Redes e segurança eletrônica",
+      "tipo": "Instalação e infraestrutura",
+      "ano": "2026",
+      "inicio": "",
+      "status": "Conhecimento prático",
+      "destaque": true,
+      "cor": "#E8452C",
+      "chamada": "Da câmera no muro à rede funcionando.",
+      "problema": "",
+      "papel": "",
+      "decisao": "",
+      "entregue": [],
+      "limite": "",
+      "stack": [
+        "CFTV",
+        "Alarmes",
+        "Concertinas",
+        "Cabeamento",
+        "MikroTik",
+        "Wi-Fi",
+        "Windows",
+        "NR-10",
+        "NR-35"
+      ],
+      "numeros": [],
+      "link": "",
+      "pasta": "bancada",
+      "servico": true,
+      "servicos": [
+        {
+          "nome": "Câmeras e CFTV",
+          "texto": "Instalação e configuração de câmeras IP, DVR e NVR, do cabo ao gravador, com acesso às imagens pelo celular."
+        },
+        {
+          "nome": "Alarmes",
+          "texto": "Instalação de alarmes, com central, sensores e sirene, para casas e empresas."
+        },
+        {
+          "nome": "Concertinas",
+          "texto": "Instalação de concertinas para proteção de muros e perímetros."
+        },
+        {
+          "nome": "Cabeamento",
+          "texto": "Conhecimento em infraestrutura de cabeamento para redes, câmeras e pontos de internet."
+        },
+        {
+          "nome": "MikroTik e redes",
+          "texto": "Configuração de roteadores MikroTik, redes locais e Wi-Fi."
+        },
+        {
+          "nome": "Computadores",
+          "texto": "Montagem, manutenção e conserto de computadores, com atendimento residencial pela Zyron."
+        },
+        {
+          "nome": "Certificações",
+          "texto": "NR-10, segurança em eletricidade, e NR-35, trabalho em altura."
+        }
+      ]
+    }
+  ],
+  "dizer": "Procuro uma equipe para crescer. Levo a prática de tocar sistemas, sites e segurança eletrônica com cliente de verdade.",
+  "empresas": [
+    {
+      "nome": "AYCO Soluções Tecnológicas",
+      "curto": "AYCO",
+      "papel": "Fundador",
+      "periodo": "09/2026 a atual",
+      "area": "Sistemas para pequenas empresas",
+      "texto": "Sistema de gestão para revendas de veículos, atendimento por WhatsApp e o painel interno que administra clientes, planos e cobranças.",
+      "projetos": [
+        "ayco-lounge-car",
+        "ayco-core",
+        "ayco-traker"
+      ],
+      "cor": "#5302C4",
+      "link": "https://aycosolucoes.com.br"
+    },
+    {
+      "nome": "Zyron Tecnologia",
+      "curto": "Zyron",
+      "papel": "Fundador",
+      "periodo": "2023 a atual",
+      "area": "Sites e sistemas para negócios locais",
+      "texto": "Atendimento, conteúdo, visual e publicação de sites para comércio e serviços, como o da Hinovare Imóveis.",
+      "projetos": [
+        "sites"
+      ],
+      "cor": "#0F3157",
+      "link": ""
+    },
+    {
+      "nome": "Vigilax Segurança Eletrônica",
+      "curto": "Vigilax",
+      "papel": "Fundador",
+      "periodo": "2024 a atual",
+      "area": "Câmeras, alarmes e controle de acesso",
+      "texto": "Segurança eletrônica para casas e empresas: câmeras, alarmes, concertinas, controle de acesso e a rede que liga tudo.",
+      "projetos": [],
+      "cor": "#E05424",
+      "link": ""
+    }
+  ],
+  "trajetoria": [
+    {
+      "ano": "2023",
+      "nome": "Técnico em Informática",
+      "papel": "COTEMIG, concluído",
+      "texto": "",
+      "cor": "#FFC21A"
+    },
+    {
+      "ano": "2023",
+      "nome": "Zyron Tecnologia",
+      "papel": "Fundador",
+      "texto": "Conserto de computadores em residências e sites para negócios locais.",
+      "cor": "#1F4BFF"
+    },
+    {
+      "ano": "2024",
+      "nome": "Vigilax Segurança Eletrônica",
+      "papel": "Fundador e técnico",
+      "texto": "Câmeras, alarmes e concertinas, com o cabeamento e a rede dos equipamentos.",
+      "cor": "#E8452C"
+    },
+    {
+      "ano": "2026",
+      "nome": "AYCO Soluções Tecnológicas",
+      "papel": "Fundador",
+      "texto": "Sistemas de gestão e atendimento para pequenas empresas.",
+      "cor": "#7C3AED"
+    },
+    {
+      "ano": "2029",
+      "nome": "Engenharia de Software",
+      "papel": "PUC Minas, cursando",
+      "texto": "Conclusão prevista.",
+      "cor": "#0FAE78",
+      "futuro": true
+    }
+  ]
+}
