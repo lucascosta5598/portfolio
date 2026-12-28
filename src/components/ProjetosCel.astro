@@ -1,0 +1,22 @@
+---
+// Projetos no celular: quatro cartões grandes com um pedaço legível da tela real, e os outros em linhas com miniatura.
+import { perfil, telasDe, legendaDe, textoSobre } from '../lib/dados';
+const paineis: Record<string, [string, number, number, string][]> = {
+  'ayco-lounge-car': [['lounge-a', 273, 129, 'Valor em estoque no AYCO Lounge Car'], ['lounge-b', 385, 288, 'Composição do estoque: próprios e consignados']],
+  nexotrader: [['nexo', 551, 474, 'Posição aberta no NexoTrader, em conta de demonstração']],
+  'ayco-core': [['core-a', 180, 149, 'Receita realizada no AYCO Core'], ['core-b', 409, 275, 'Uso por função e armazenamento']],
+};
+const txt = (p: any) => p.corClara ? '#07080b' : textoSobre(p.cor) === '#fff' || p.slug === 'tento' ? '#fff' : textoSobre(p.cor);
+const grandes = perfil.projetos.filter((p) => paineis[p.slug] || p.slug === 'tento'), linhas = perfil.projetos.filter((p) => !grandes.includes(p));
+---
+<div class="pc so-cel">
+  <ul class="pc-g">{grandes.map((p) => <li><a href={`/projetos/${p.slug}/`} data-titulo={p.nome} style={`--cor:${p.cor};--txt:${txt(p)}`}>
+    <span class="pc-topo"><span class="pc-n">{p.nome}</span><span class="pc-t">{p.tipo}</span></span>
+    <span class:list={['pc-v', 'v-' + p.slug]}>{paineis[p.slug] ? paineis[p.slug].map(([n, w, h, alt], i) => <img class={`pn pn${i}`} src={`/projetos/cel/${n}.webp`} width={w} height={h} alt={alt} loading="lazy" decoding="async" />) : telasDe(p.slug).slice(0, 3).map((t) => <img class="fone" src={t.src} width={t.w} height={t.h} alt={t.alt} loading="lazy" decoding="async" />)}</span>
+    <span class="pc-pe"><span class="pc-c">{p.chamada}</span><span class="pc-s"><b>{p.status}</b><i>{legendaDe(p.slug)}</i></span></span>
+  </a></li>)}</ul>
+  <ul class="pc-l">{linhas.map((p) => { const t = telasDe(p.slug)[0]; return <li><a href={`/projetos/${p.slug}/`} data-titulo={p.nome} style={`--cor:${p.cor};--txt:${txt(p)}`}>
+    <span class="pc-m">{t ? <img src={t.src} width={t.w} height={t.h} alt="" loading="lazy" decoding="async" /> : <span class="pc-b"><i></i><i></i><i></i></span>}</span>
+    <span class="pc-x"><span class="pc-n">{p.nome}</span><span>{p.tipo}</span><span>{p.status}</span></span><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
+  </a></li>; })}</ul>
+</div>

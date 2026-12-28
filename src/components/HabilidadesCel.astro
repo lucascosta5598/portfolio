@@ -1,0 +1,10 @@
+---
+// Habilidades no celular: um quadro só. Arrastar para o lado ou tocar no nome faz a gosma trocar a imagem.
+const { itens } = Astro.props as { itens: { nome: string; texto: string; itens: string[]; pasta: string; cor: string; n: number; fim: string }[] };
+---
+<div class="hc so-cel" data-hc>
+  <h2>Minhas habilidades</h2>
+  <div class="hc-abas" role="tablist" aria-label="Habilidades">{itens.map((c, i) => <button type="button" role="tab" id={`hca-${i}`} aria-controls={`hcp-${i}`} aria-selected={i ? 'false' : 'true'} tabindex={i ? -1 : 0} style={`--c:${c.cor}`}>{c.nome}</button>)}</div>
+  <div class="hc-quadro" data-hc-quadro>{itens.map((c, i) => <img class:list={[!i && 'on']} data-pasta={c.pasta} data-n={c.n} data-cor={c.cor} style={`background:${c.cor}`} src={`${c.pasta}/m/${c.fim}.webp`} alt="" width="640" height="563" loading="lazy" decoding="async" draggable="false" />)}</div>
+  <div class="hc-txts">{itens.map((c, i) => <div class:list={['hc-txt', !i && 'on']} role="tabpanel" id={`hcp-${i}`} aria-labelledby={`hca-${i}`}><h3>{c.nome}</h3><p>{c.texto}</p><ul>{c.itens.map((x) => <li>{x}</li>)}</ul></div>)}</div>
+</div>

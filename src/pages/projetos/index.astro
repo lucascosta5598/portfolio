@@ -1,10 +1,11 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Lista from '../../components/Lista.astro';
+import Faixas from '../../components/Faixas.astro';
+import ProjetosCel from '../../components/ProjetosCel.astro';
 import { perfil } from '../../lib/dados';
 const abertos = [['Jumper', 'jumper'], ['LiveLoop', 'liveloop'], ['Este site', 'portfolio'], ['Banco de dados de academia', 'banco-de-dados-academia']];
 ---
 <Base titulo="Projetos" descricao="Sistemas, aplicativos, sites e serviços de Lucas Costa.">
-  <div class="papel pj-indice"><h1>Projetos</h1><p class="frase">Sistemas, aplicativos e sites que eu toco, e as áreas em que trabalho.</p><Lista />
+  <div class="papel pj-indice"><h1>Projetos</h1><p class="frase">Sistemas, aplicativos e sites que eu toco, e as áreas em que trabalho.</p><Faixas /><ProjetosCel />
     <section class="codigo" aria-labelledby="t-codigo"><h2 id="t-codigo">Código no GitHub</h2><ul>{abertos.map(([n, r]) => <li><a class="texto-link" href={`${perfil.contato.github}/${r}`} rel="noopener">{n}</a></li>)}</ul></section></div>
 </Base>

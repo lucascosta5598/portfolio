@@ -3,6 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 import Lenis from 'lenis';
 import type { Estado } from './gl/palco';
+import { criaVidro } from './gl/vidro';
 import { criaGosma, rgb, type Cor, type Fio, type Manto, type Massa } from './gl/gosma';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -45,6 +46,7 @@ function abertura() {
     const g = 1 - mergulho, e = 1 - ent.v; plano.style.transform = `translate3d(${ax * -46 * g}px,${ay * -34 * g}px,${mergulho * (estreito ? 380 : 420) - e * 1500}px) rotateX(${(base.rx + ay * -9) * g + e * 26}deg) rotateY(${(base.ry + ax * 16) * g}deg) rotateZ(${base.rz * g + e * 20}deg)`; muro.style.opacity = String(Math.min(1, ent.v * 1.6));
   };
   gsap.ticker.add(anda); limpar.push(() => { gsap.ticker.remove(anda); plano.style.transform = ''; muro.style.opacity = muro.style.translate = ''; });
+  if (estreito) return; // no celular a abertura rola junto com a página, sem prender
   ScrollTrigger.create({ trigger: s, start: 'top top', end: 'bottom bottom', scrub: true, onUpdate({ progress: p }) {
     const q = p * (s.offsetHeight / innerHeight - 1); mergulho = suave(faixa(q, 0, estreito ? 1.1 : .6)) * (estreito ? 1 : .9); if (estreito) muro.style.translate = `0 ${22 * mergulho}svh`;
     const l = 1 - faixa(q, .05, .3); capa.style.setProperty('--pe', String(faixa(q, .05, .45))); if (estreito) { capa.style.setProperty('--veu', String(1 - faixa(q, .1, .5))); for (const e of lados) { e.style.opacity = String(l); e.style.visibility = l < .02 ? 'hidden' : 'visible'; } } topo.style.opacity = String(l);
@@ -156,6 +158,42 @@ function oficio(mesa: boolean) {
   });
 }
 
+/** Habilidades no celular: a gosma acompanha o dedo, cobre o quadro e mostra a habilidade seguinte, que se monta */
+function habilidadesCel(anima: boolean) {
+  const s = $('[data-hc]'); if (!s) return; const quadro = $('[data-hc-quadro]', s)!, imgs = $$<HTMLImageElement>('img', quadro), abas = $$<HTMLButtonElement>('[role=tab]', s), txts = $$('.hc-txt', s), fila = $('.hc-abas', s)!, n = imgs.length, cores = imgs.map((i) => rgb(i.dataset.cor!));
+  let at = 0, ir = 0, p = 0, ocupado = false, trocou = false, anim: gsap.core.Tween | null = null, espera = -1;
+  /* montagem do objeto */
+  const peca = document.createElement('canvas'), cx = peca.getContext('2d')!; peca.setAttribute('aria-hidden', 'true'); const guardados = new Map<number, (ImageBitmap | null)[]>(); let toca: gsap.core.Tween | null = null, perto = false, visto = false;
+  const carrega = (i: number) => { if (!anima || guardados.has(i)) return; for (const k of guardados.keys()) if (k !== at && k !== i) { guardados.get(k)!.forEach((b) => b?.close()); guardados.delete(k); } const N = Math.floor((Number(imgs[i].dataset.n) - 1) / 2) + 1, l: (ImageBitmap | null)[] = Array(N).fill(null); guardados.set(i, l); l.forEach(async (_, k) => { try { const b = await createImageBitmap(await (await fetch(`${imgs[i].dataset.pasta}/m/${String(k * 2).padStart(2, '0')}.webp`)).blob()); if (guardados.get(i) !== l) b.close(); else l[k] = b; } catch { /* fica a imagem parada */ } }); };
+  const limpa = () => { toca?.kill(); toca = null; peca.remove(); };
+  const quadroDe = (l: (ImageBitmap | null)[], k: number) => { const b = l[k]; if (!b) return; if (peca.width !== b.width) { peca.width = b.width; peca.height = b.height; } cx.clearRect(0, 0, peca.width, peca.height); cx.drawImage(b, 0, 0); };
+  const monta = (i: number, atraso = 0) => { limpa(); const l = guardados.get(i); if (!anima || !l || l.some((b) => !b)) return; peca.style.background = imgs[i].dataset.cor!; quadroDe(l, 0); quadro.append(peca); const o = { k: 0 }; let u = 0; toca = gsap.to(o, { k: l.length - 1, duration: 1.25, delay: atraso, ease: 'power1.inOut', onUpdate: () => { const k = Math.round(o.k); if (k !== u) { u = k; quadroDe(l, k); } }, onComplete: limpa }); };
+  /* gosma */
+  const tela = document.createElement('canvas'); tela.className = 'hc-gosma'; tela.setAttribute('aria-hidden', 'true'); let g: ReturnType<typeof criaGosma> | null = null, R = { left: 0, top: 0, width: 1, height: 1 }, raio = 26;
+  const mede = () => { const a = s.getBoundingClientRect(), q = quadro.getBoundingClientRect(); R = { left: q.left - a.left, top: q.top - a.top, width: q.width, height: q.height }; raio = parseFloat(getComputedStyle(quadro).borderTopLeftRadius) || 26; g?.tamanho(s.clientWidth, s.offsetHeight, 1); };
+  const liga = () => { if (g || !anima) return; s.append(tela); g = criaGosma(tela, [], [], () => { g = null; tela.remove(); }, true) || null; if (!g) { tela.remove(); return; } mede(); g.pinta(0, [], [{ a: [9, 9], b: [9, 40], ra: 5, rm: 3, rb: 4, curva: 2, cor: cores[0], f: 0 }], { x: 9, y: 9, w: 9, h: 9, r: 2, desce: 9, solta: 0, onda: 1, cor: cores[0], f: 0 }); tela.style.visibility = 'hidden'; };
+  const marca = (i: number) => { abas.forEach((b, k) => { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1; }); const b = abas[i]; fila.scrollTo({ left: b.offsetLeft - (fila.clientWidth - b.offsetWidth) / 2, behavior: anima ? 'smooth' : 'auto' }); };
+  const troca = (i: number) => { imgs.forEach((e, k) => e.classList.toggle('on', k === i)); txts.forEach((e, k) => e.classList.toggle('on', k === i)); limpa(); };
+  const pinta = () => {
+    if (!g) { quadro.style.opacity = String(p < 1 ? 1 - p : p - 1); } else { const on = p > .001 && p < 1.999; tela.style.visibility = on ? 'visible' : 'hidden'; if (on) { const fs: Fio[] = [], m = derrama(R, p, cores[ir], ir * 1.9, -40, fs, raio); g.pinta(performance.now() / 1000, [], fs, m); } }
+    const t = p < 1 ? 1 - faixa(p, .35, .85) : faixa(p, 1.05, 1.5), v = txts[p < 1 ? at : ir]; v.style.opacity = String(t); v.style.transform = `translate3d(0,${((1 - t) * (p < 1 ? -14 : 18)).toFixed(1)}px,0)`;
+  };
+  const fecha = () => { p = 0; at = ir; ocupado = trocou = false; anim = null; tela.style.visibility = 'hidden'; txts.forEach((e) => e.removeAttribute('style')); quadro.style.opacity = ''; carrega((at + 1) % n); if (espera >= 0 && espera !== at) { const e = espera; espera = -1; vai(e); } else espera = -1; };
+  const segue = () => { ocupado = true; marca(ir); const o = { v: p }; anim = gsap.timeline({ onComplete: fecha }).to(o, { v: 1, duration: .2 + .42 * (1 - p), ease: 'power1.in', onUpdate: () => { p = o.v; pinta(); } }).add(() => { if (trocou) return; trocou = true; troca(ir); monta(ir, .34); }).to(o, { v: 2, duration: .72, ease: 'power1.out', onUpdate: () => { p = o.v; pinta(); } }) as any; };
+  const vai = (i: number) => { if (i === at && !ocupado) return; if (ocupado) { espera = i; return; } ir = i; if (!anima) { troca(i); marca(i); at = i; return; } carrega(i); p = 0; segue(); };
+  abas.forEach((b, i) => b.addEventListener('click', () => vai(i), { signal: sinal }));
+  fila.addEventListener('keydown', (e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (!d) return; e.preventDefault(); const i = (abas.indexOf(document.activeElement as HTMLButtonElement) + d + n) % n; abas[i].focus({ preventScroll: true }); vai(i); }, { signal: sinal });
+  /* dedo: para o lado troca, para cima e para baixo rola a página */
+  let id = -1, x0 = 0, y0 = 0, vel = 0, ux = 0, ut = 0, puxa = false, lado = 0; const area = [quadro, $('.hc-txts', s)!];
+  const solta = (e: PointerEvent) => { if (e.pointerId !== id) return; id = -1; if (!puxa) return; puxa = false; const d = Math.abs(e.clientX - x0), rapido = d > 20 && Math.abs(vel) > .3 && Math.sign(vel) === lado; if (e.type === 'pointerup' && (p > .3 || rapido) && Math.sign(e.clientX - x0) === lado) { segue(); return; } ocupado = true; const o = { v: p }; anim = gsap.to(o, { v: 0, duration: .3, ease: 'power2.out', onUpdate: () => { p = o.v; pinta(); }, onComplete: () => { ir = at; fecha(); } }); };
+  area.forEach((a) => a.addEventListener('pointerdown', (e) => { if (!anima || id >= 0) return; if (ocupado) { if (p <= 1) return; anim?.progress(1); } vel = 0; ux = e.clientX; ut = performance.now(); id = e.pointerId; x0 = e.clientX; y0 = e.clientY; puxa = false; }, { signal: sinal }));
+  addEventListener('pointermove', (e) => { if (e.pointerId !== id) return; const dx = e.clientX - x0, dy = e.clientY - y0, ag = performance.now(); if (ag > ut) { vel = vel * .4 + (e.clientX - ux) / (ag - ut) * .6; ux = e.clientX; ut = ag; } if (!puxa) { if (Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(dy)) return; puxa = true; } const l = Math.sign(dx) || 1; if (l !== lado || ir === at) { lado = l; ir = (at + (l < 0 ? 1 : n - 1)) % n; carrega(ir); } p = Math.min(.96, Math.abs(dx) / (innerWidth * .62)); pinta(); }, { signal: sinal, passive: true });
+  addEventListener('pointerup', solta, { signal: sinal }); addEventListener('pointercancel', solta, { signal: sinal });
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.target === s) { perto = e.isIntersecting; if (perto) { liga(); carrega(at); } } else if (e.isIntersecting && !visto && !ocupado) { visto = true; const ini = performance.now(), tenta = () => { if (at || ocupado || !quadro.isConnected) return; const l = guardados.get(0); if (l && !l.some((b) => !b)) { monta(0); carrega(1); } else if (performance.now() - ini < 1500) setTimeout(tenta, 120); else carrega(1); }; tenta(); } }), { threshold: [0, .5], rootMargin: '0px' }), io2 = new IntersectionObserver((es) => { if (es[0].isIntersecting) { liga(); carrega(at); } }, { rootMargin: '90% 0px' }); io.observe(quadro); io2.observe(s);
+  addEventListener('resize', mede, { signal: sinal }); ScrollTrigger.addEventListener('refresh', mede);
+  limpar.push(() => { io.disconnect(); io2.disconnect(); ScrollTrigger.removeEventListener('refresh', mede); anim?.kill(); limpa(); g?.fecha(); g = null; tela.remove(); guardados.forEach((l) => l.forEach((b) => b?.close())); guardados.clear(); txts.forEach((e) => e.removeAttribute('style')); quadro.style.opacity = ''; });
+}
+
 function galeria(mesa: boolean) {
   const s = $('[data-galeria]'); if (!s) return; const t = $('.trilha', s)!; if (!mesa) return;
   const d = () => t.scrollWidth - innerWidth; const alt = () => { s.style.height = innerHeight + d() + 'px'; }; alt(); ScrollTrigger.addEventListener('refreshInit', alt); limpar.push(() => { ScrollTrigger.removeEventListener('refreshInit', alt); s.style.height = ''; });
@@ -180,7 +218,7 @@ function comuns(anima: boolean) {
     const tj = $('[data-traj]'), lin = tj && $('.traj-lin', tj), fio = tj && $('.traj-fio', tj), mar = tj ? $$('.marco', tj) : [];
     if (tj && lin && fio) {
       const cs = mar.map((m) => getComputedStyle(m).getPropertyValue('--c')); let alt = 1, pos: number[] = [], cor = ''; tj.classList.add('viva'); limpar.push(() => tj.classList.remove('viva'));
-      const mede = () => { alt = lin.offsetHeight || 1; pos = mar.map((m) => m.offsetTop + $('.ano', m)!.offsetHeight / 2); };
+      const mede = () => { alt = fio.offsetHeight || 1; pos = mar.map((m) => m.offsetTop - fio.offsetTop + $('.ano', m)!.offsetHeight / 2); };
       const enche = (p: number) => { const y = p * alt; let c = cs[0]; mar.forEach((m, i) => { const on = y >= pos[i] - 6; m.classList.toggle('on', on); if (on) c = cs[i]; }); fio.style.setProperty('--p', p.toFixed(4)); fio.style.setProperty('--y', y.toFixed(1) + 'px'); if (c !== cor) { cor = c; fio.style.setProperty('--c', c); } };
       mede(); ScrollTrigger.create({ trigger: lin, start: 'top 66%', end: 'bottom 70%', onRefresh(s) { mede(); enche(s.progress); }, onUpdate(s) { enche(s.progress); } });
     }
@@ -219,6 +257,7 @@ function vaga() {
     s.dataset.vaga = v; $$('[data-v]', s).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v))); cv.href = cv.dataset[v]!;
     $$('.grupo ul', s).forEach((u) => { const li = $$('li', u), antes = new Map(li.map((e) => [e, [e.offsetLeft, e.offsetTop]])); const forte = (e: HTMLElement) => e.dataset.t!.split(' ').includes(v); li.forEach((e, i) => { e.dataset.o ??= String(i); e.classList.toggle('fraco', !forte(e)); }); li.sort((a, b) => +forte(b) - +forte(a) || +a.dataset.o! - +b.dataset.o!).forEach((e) => u.append(e)); if (anima && !RM.matches) li.forEach((e) => gsap.fromTo(e, { x: antes.get(e)![0] - e.offsetLeft, y: antes.get(e)![1] - e.offsetTop }, { x: 0, y: 0, duration: .6, ease: 'power3.inOut', clearProps: 'transform' })); });
   };
+  const mais = $<HTMLButtonElement>('[data-mais]', s); mais?.addEventListener('click', () => { const t = s.classList.toggle('tudo'); mais.setAttribute('aria-expanded', String(t)); mais.textContent = t ? 'Ver menos' : 'Ver todas as habilidades'; ScrollTrigger.refresh(); });
   usa('dev', false); $$('[data-v]', s).forEach((b) => b.addEventListener('click', () => usa(b.dataset.v!, true)));
 }
 
@@ -241,18 +280,21 @@ function contato() {
   gsap.set(h, { opacity: 0 });
   ScrollTrigger.create({ trigger: s, start: 'top bottom', end: 'top top', scrub: true, onUpdate({ progress: p }) { E.contato = 1; E.sentido = 0; E.saida = 0; E.camadas = 0; E.vidro = p < .8 ? Math.max(0, p - .06) * .74 : .5476 + (p - .8) * 2.262; E.mono = suave(faixa(p, .88, 1)); r.style.clipPath = `inset(${(1 - E.vidro) * 100}% 0 0)`; h.forEach((e, i) => { e.style.opacity = String(faixa(p, .66 + i * .06, .9 + i * .06)); e.style.transform = `translateY(${(1 - faixa(p, .62, 1)) * 60}px)`; }); } });
   ScrollTrigger.create({ trigger: s, start: 'top bottom', onLeaveBack: () => { E.vidro = 0; E.mono = 0; } });
-  ScrollTrigger.create({ trigger: s, start: 'top top', end: 'bottom bottom', scrub: true, onUpdate(st) { E.mono = 1 - suave(faixa(st.scroll() - st.start, 0, innerHeight * .13)); } });
+  // a marca some logo que o conteúdo sobe, também quando a página é recarregada neste ponto
+  const apaga = (st: ScrollTrigger) => { if (st.scroll() > st.start) E.mono = 1 - suave(faixa(st.scroll() - st.start, 0, innerHeight * .13)); };
+  ScrollTrigger.create({ trigger: s, start: 'top top', end: 'bottom bottom', scrub: true, onUpdate: apaga, onRefresh: apaga });
 }
 
 /* ---------- menu ---------- */
 function menu() {
-  const m = $('#menu'), ab = $('#abre-menu'), fe = $('#fecha-menu'); if (!m || !ab || !fe) return; const foto = $('.menu-foto', m), lado = $('.menu-lado', m); let aberto = false;
+  const m = $('#menu'), ab = $('#abre-menu'), fe = $('#fecha-menu'); if (!m || !ab || !fe) return; const foto = $('.menu-foto', m), lado = $('.menu-lado', m); let aberto = false, garante = 0; const ac = new AbortController(); limpar.push(() => { ac.abort(); clearTimeout(garante); document.body.classList.remove('menu-aberto'); });
   const dur = () => .6;
-  const abre = () => { aberto = true; m.hidden = false; ab.setAttribute('aria-expanded', 'true'); lenis?.stop(); if (RM.matches) { gsap.set([foto, lado], { yPercent: 0 }); fe.focus({ preventScroll: true }); return; } gsap.killTweensOf([foto, lado]); gsap.fromTo(foto, { yPercent: 100 }, { yPercent: 0, duration: dur(), ease: 'power4.inOut' }); gsap.fromTo(lado, { yPercent: -100 }, { yPercent: 0, duration: dur(), ease: 'power4.inOut' }); if (dur()) gsap.from($$('li', m), { y: 60, opacity: 0, duration: .5, stagger: .05, delay: .35, ease: 'power3.out' }); fe.focus({ preventScroll: true }); };
-  const fecha = (foco = true) => { if (!aberto) return; aberto = false; ab.setAttribute('aria-expanded', 'false'); lenis?.start(); if (foco) ab.focus({ preventScroll: true }); gsap.killTweensOf([foto, lado]); if (RM.matches) { m.hidden = true; return; } gsap.to(foto, { yPercent: 100, duration: dur() * .75, ease: 'power4.inOut' }); gsap.to(lado, { yPercent: -100, duration: dur() * .75, ease: 'power4.inOut', onComplete: () => { m.hidden = true; } }); };
+  const abre = () => { aberto = true; clearTimeout(garante); document.body.classList.add('menu-aberto'); m.hidden = false; ab.setAttribute('aria-expanded', 'true'); lenis?.stop(); if (RM.matches) { gsap.set([foto, lado], { yPercent: 0 }); fe.focus({ preventScroll: true }); return; } gsap.killTweensOf([foto, lado]); gsap.fromTo(foto, { yPercent: 100 }, { yPercent: 0, duration: dur(), ease: 'power4.inOut' }); gsap.fromTo(lado, { yPercent: -100 }, { yPercent: 0, duration: dur(), ease: 'power4.inOut' }); if (dur()) gsap.from($$('li', m), { y: 60, opacity: 0, duration: .5, stagger: .05, delay: .35, ease: 'power3.out' }); fe.focus({ preventScroll: true }); };
+  const fecha = (foco = true) => { if (!aberto) return; aberto = false; document.body.classList.remove('menu-aberto'); garante = window.setTimeout(() => { if (!aberto) m.hidden = true; }, 700); ab.setAttribute('aria-expanded', 'false'); lenis?.start(); if (foco) ab.focus({ preventScroll: true }); gsap.killTweensOf([foto, lado]); if (RM.matches) { m.hidden = true; return; } gsap.to(foto, { yPercent: 100, duration: dur() * .75, ease: 'power4.inOut' }); gsap.to(lado, { yPercent: -100, duration: dur() * .75, ease: 'power4.inOut', onComplete: () => { m.hidden = true; } }); };
   fecharMenu = fecha; limpar.push(() => { fecharMenu = null; });
-  ab.addEventListener('click', abre); fe.addEventListener('click', () => fecha());
-  m.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecha(); if (e.key === 'Tab') { const l = $$<HTMLElement>('a,button', m), a = l[0], z = l[l.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } });
+  ab.addEventListener('click', () => (aberto ? fecha() : abre())); fe.addEventListener('click', () => fecha()); foto?.addEventListener('click', () => fecha()); lado?.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('a,button')) fecha(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && aberto) fecha(); }, { signal: ac.signal });
+  m.addEventListener('keydown', (e) => { if (e.key === 'Tab') { const l = $$<HTMLElement>('a,button', m), a = l[0], z = l[l.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } } });
   $$('a', m).forEach((a) => a.addEventListener('click', () => fecha(false)));
 }
 
@@ -263,12 +305,74 @@ function inicio() {
   mm.add({ anima: '(prefers-reduced-motion: no-preference)', mesa: '(min-width: 821px)', sempre: 'all' }, (c) => {
     // tudo que este contexto liga é desligado quando a largura cruza o corte
     const { anima, mesa } = c.conditions as Record<string, boolean>, ac = new AbortController(), geral = limpar, daqui: (() => void)[] = []; sinal = ac.signal; limpar = daqui;
-    if (anima) { abertura(); oficio(mesa); galeria(mesa); } comuns(anima); if (anima) contato();
+    if (anima) { abertura(); if (mesa) oficio(mesa); galeria(mesa); } comuns(anima); if (anima) contato(); if (!mesa) habilidadesCel(anima);
     limpar = geral; return () => { ac.abort(); daqui.forEach((f) => f()); };
   });
-  vaga(); formulario(); menu(); posicao(); doca();
+  vaga(); formulario(); menu(); posicao(); doca(); barra(); lupa(); faixas();
   const anc = (e: MouseEvent) => { const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href*="#"]'); if (!a || a.origin !== location.origin || a.pathname !== location.pathname || e.ctrlKey || e.metaKey) return; const t = $(a.hash); if (!t) return; e.preventDefault(); e.stopPropagation(); if (a.closest('#menu')) fecharMenu?.(false); history.pushState(history.state, '', a.hash); irPara(t.id === 'contato' && !RM.matches ? t.offsetTop + 4 : t.matches('.com-gosma .of-item') ? t.getBoundingClientRect().top + scrollY + innerHeight * (t.id === 'area-1' ? .6 : innerWidth < 821 ? .68 : .97) : t); (t as HTMLElement).tabIndex = -1; t.focus({ preventScroll: true }); };
   document.addEventListener('click', anc, true); limpar.push(() => document.removeEventListener('click', anc, true));
+}
+
+/* menu do celular: uma lente de vidro corre sobre o menu, segue o dedo e aumenta o item embaixo dela */
+function barra() {
+  const b = $('[data-barra]'); if (!b || innerWidth > 820) return; const ac = new AbortController(), op = { signal: ac.signal }; limpar.push(() => ac.abort());
+  $$('.folha a').forEach((a) => a.addEventListener('click', () => ($('#folha-cv') as any)?.hidePopover?.(), op));
+  addEventListener('focusin', (e) => b.classList.toggle('fora', !!(e.target as HTMLElement).closest?.('form')), op); addEventListener('focusout', () => b.classList.remove('fora'), op);
+  const dentro = $('.barra-in', b)!, lente = $('.lente', b)!, abas = $$<HTMLAnchorElement>('a', dentro), vidro = criaVidro($<HTMLCanvasElement>('canvas', lente)!); if (!vidro) b.classList.add('sem-vidro'); limpar.push(() => vidro?.fecha());
+  let at = abas.findIndex((a) => a.hasAttribute('aria-current')), W = 0, H = 0, meio: number[] = [], x = 0, vx = 0, alvo = 0, g = 0, vg = 0, solto = true, quadro = 0, ult = 0, colado = false, impulso = false, rastro: { t: number; x: number }[] = []; const partes = abas.map((a) => [...a.children] as HTMLElement[]); b.classList.toggle('sem-ativo', at < 0);
+  const CW = 92, CH = 76, poe = () => {
+    const vel = Math.min(Math.abs(vx) / 2600, .2), lx = (Math.min(33, (meio[1] - meio[0]) * .58) + 1.5 * g) * (1 + vel * .6), ly = (28.5 + 1.5 * g) * (1 - vel * .3); lente.style.transform = `translate3d(${(x - CW / 2).toFixed(2)}px,-50%,0)`; lente.style.setProperty('--lx', lx * 2 + 'px'); lente.style.setProperty('--ly', ly * 2 + 'px');
+    vidro?.pinta(W / 2 - x, W / 2, H / 2, lx, ly, 1 + g * .5);
+    abas.forEach((a, i) => { const w = at < 0 && solto ? 0 : suave(1 - faixa(Math.abs(x - meio[i]), 4, meio[1] - meio[0])); const [luz, ic, nome] = partes[i]; ic.style.opacity = String(.5 + .5 * w); ic.style.transform = `translateY(${(-6.5 * w).toFixed(2)}px)`; luz.style.opacity = String(.5 * w); luz.style.transform = `translateY(${(-6.5 * w).toFixed(2)}px)`; nome.style.opacity = String(Math.max(0, w * 2.5 - 1.5)); nome.style.transform = `translateY(12.5px) scale(${(.8 + .2 * w).toFixed(3)})`; });
+  };
+  const passo = (t: number) => {
+    let dt = Math.min((t - ult) / 1000, .034); ult = t; const k = solto ? 246 : 987, c = solto ? (impulso ? 25 : 31.4) : 62.8, ag = solto && Math.abs(vx) < 260 ? 0 : 1;
+    for (; dt > 0; dt -= .008) { const h = Math.min(dt, .008); if (colado) { x = alvo; vx = rapidez(); } else { vx += ((alvo - x) * k - vx * c) * h; x += vx * h; if (!solto && Math.abs(alvo - x) < 1) colado = true; } vg += ((ag - g) * 300 - vg * 22) * h; g += vg * h; } poe();
+    if (solto && Math.abs(alvo - x) < .05 && Math.abs(vx) < 2 && Math.abs(g) < .004 && Math.abs(vg) < .05) { x = alvo; vx = g = vg = 0; quadro = 0; poe(); } else quadro = requestAnimationFrame(passo);
+  };
+  const rapidez = () => { const a = performance.now(), l = rastro.filter((p) => a - p.t < 90); if (l.length < 2) return 0; const d = l[l.length - 1].t - l[0].t; return d > 4 ? (l[l.length - 1].x - l[0].x) / d * 1000 : 0; };
+  const anda = () => { if (RM.matches) { x = alvo; vx = g = 0; poe(); return; } if (!quadro) { ult = performance.now(); quadro = requestAnimationFrame(passo); } }; limpar.push(() => cancelAnimationFrame(quadro));
+  const vai = (i: number) => { at = i; b.classList.remove('sem-ativo'); abas.forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'))); alvo = meio[i]; anda(); };
+  const mede = () => { W = dentro.offsetWidth; H = dentro.offsetHeight; if (!W) return; meio = abas.map((a) => a.offsetLeft + a.offsetWidth / 2); vidro?.tamanho(CW, CH); alvo = meio[Math.max(at, 0)]; if (solto) { x = alvo; vx = 0; } poe(); }; mede(); addEventListener('resize', mede, op);
+  /* dedo: a lente acompanha; ao soltar, abre o item mais perto */
+  let id = -1, x0 = 0, moveu = false, engole = false, fixo = 0; const perto = () => meio.reduce((m, v, i) => (Math.abs(v - alvo) < Math.abs(meio[m] - alvo) ? i : m), 0), no = (e: PointerEvent) => { const r = dentro.getBoundingClientRect(); return prende((e.clientX - r.left) * W / r.width, meio[0], meio[meio.length - 1]); };
+  dentro.addEventListener('pointerdown', (e) => { if (id >= 0 || e.button) return; id = e.pointerId; x0 = e.clientX; moveu = engole = false; b.classList.remove('mini'); solto = colado = impulso = false; alvo = no(e); rastro = [{ t: performance.now(), x: alvo }]; anda(); }, op);
+  addEventListener('pointermove', (e) => { if (e.pointerId !== id) return; if (Math.abs(e.clientX - x0) > 7) moveu = true; if (moveu) { b.classList.remove('sem-ativo'); alvo = no(e); rastro.push({ t: performance.now(), x: alvo }); if (rastro.length > 12) rastro.shift(); anda(); } }, { ...op, passive: true });
+  const larga = (e: PointerEvent) => { if (e.pointerId !== id) return; id = -1; const v = moveu ? prende(rapidez(), -2600, 2600) : 0; solto = true; colado = false; vx = v || vx; impulso = Math.abs(v) > 120; if (e.type === 'pointercancel') { if (at >= 0) vai(at); return; } alvo += v * .099; const i = perto(); if (moveu) { engole = true; setTimeout(() => { engole = false; }, 60); abre(i); } };
+  const abre = (i: number) => { fixo = performance.now() + 1700; vai(i); passa = true; abas[i].click(); passa = false; }; let passa = false;
+  addEventListener('pointerup', larga, op); addEventListener('pointercancel', larga, op);
+  dentro.addEventListener('click', (e) => { if (engole && !passa) { e.preventDefault(); e.stopPropagation(); return; } if (passa) return; const i = abas.indexOf((e.target as HTMLElement).closest('a') as HTMLAnchorElement); if (i >= 0) { fixo = performance.now() + 1700; vai(i); } }, { ...op, capture: true });
+  dentro.addEventListener('dragstart', (e) => e.preventDefault(), op); for (const t of ['touchstart', 'wheel']) addEventListener(t, (e) => { if (!b.contains(e.target as Node)) fixo = 0; }, { ...op, passive: true });
+  /* rolando para baixo o menu encolhe um pouco; para cima, volta */
+  const casa = !!$('[data-abertura]'), secs = casa ? abas.map((a) => $('#' + a.dataset.aba)) : [], tit = $('[data-nav-tit]'), h1 = $('main h1'); let y0 = scrollY, vez = 0;
+  const ve = () => {
+    vez = 0; const y = scrollY; if (Math.abs(y - y0) > 8) { b.classList.toggle('mini', y > y0 && y > 140 && id < 0 && performance.now() > fixo); y0 = y; }
+    if (tit && h1) tit.classList.toggle('on', h1.getBoundingClientRect().bottom < 60);
+    if (!casa || id >= 0 || performance.now() < fixo) return; let q = 0, m = -1e9; secs.forEach((e, i) => { const t = e ? e.getBoundingClientRect().top : 1e9; if (t < innerHeight * .45 && t > m) { m = t; q = i; } }); if (q !== at) vai(q);
+  };
+  addEventListener('scroll', () => { vez ||= requestAnimationFrame(ve); }, { ...op, passive: true }); ve();
+}
+
+/* todos os projetos no computador: a faixa apontada abre; no toque, o primeiro abre e o segundo entra */
+function faixas() {
+  const f = $('[data-faixas]'); if (!f || innerWidth < 821) return; const ac = new AbortController(), op = { signal: ac.signal }, as = $$<HTMLAnchorElement>(':scope>a', f); let espera = 0; limpar.push(() => { ac.abort(); clearTimeout(espera); });
+  const abre = (a: HTMLElement) => as.forEach((x) => x.classList.toggle('on', x === a));
+  as.forEach((a) => {
+    a.addEventListener('pointerenter', (e) => { if (e.pointerType === 'touch') return; clearTimeout(espera); espera = window.setTimeout(() => abre(a), 70); }, op);
+    a.addEventListener('pointerleave', () => clearTimeout(espera), op); a.addEventListener('focus', () => { if (a.matches(':focus-visible')) abre(a); }, op);
+    let toque = false; a.addEventListener('pointerdown', (e) => { toque = e.pointerType === 'touch' && !a.classList.contains('on'); }, op);
+    a.addEventListener('click', (e) => { if (!toque) return; toque = false; e.preventDefault(); e.stopPropagation(); abre(a); }, { ...op, capture: true });
+  });
+  if (!RM.matches) { const t = gsap.from(as, { yPercent: 18, opacity: 0, duration: .8, stagger: .045, ease: 'power3.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: f, start: 'top 86%', once: true } }); limpar.push(() => { t.scrollTrigger?.kill(); t.kill(); }); }
+}
+
+/* celular: tocar numa tela abre ela grande, para arrastar e ler */
+function lupa() {
+  if (innerWidth > 820) return; const alvos = $$('.pj-vista .quadro,.telas .quadro').filter((q) => $('img', q)); if (!alvos.length) return;
+  const d = document.createElement('dialog'); d.className = 'lupa'; d.setAttribute('aria-label', 'Tela ampliada'); d.innerHTML = '<div class="lupa-in" data-lenis-prevent><img alt=""></div><p>Arraste para ver</p><button type="button">Fechar</button>'; document.body.append(d); limpar.push(() => { lenis?.start(); d.remove(); });
+  const img = $<HTMLImageElement>('img', d)!, dentro = $('.lupa-in', d)!; $('button', d)!.addEventListener('click', () => d.close()); d.addEventListener('click', (e) => { if (e.target === dentro || e.target === d) d.close(); }); d.addEventListener('close', () => lenis?.start());
+  alvos.forEach((q) => { const o = $<HTMLImageElement>('img', q)!, b = document.createElement('button'); b.type = 'button'; b.className = 'ampliar'; b.setAttribute('aria-label', 'Ampliar: ' + o.alt); b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>'; q.append(b); limpar.push(() => b.remove());
+    b.addEventListener('click', () => { img.src = o.currentSrc || o.src; img.alt = o.alt; const r = o.naturalWidth / o.naturalHeight || 1.6; d.classList.toggle('em-pe', r < 1); img.style.aspectRatio = String(r); lenis?.stop(); d.showModal(); dentro.scrollLeft = dentro.scrollTop = 0; }); });
 }
 
 /* em tela pequena a doca sai enquanto a pessoa desce e volta quando ela sobe */

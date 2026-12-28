@@ -1,13 +1,16 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/inter/wght.css';
 import '../styles/global.css';
+import '../styles/celular.css';
 import { perfil, cv, existe } from '../lib/dados';
 import Rola from '../components/Rola.astro';
 import Marca from '../components/Marca.astro';
 import BaixarCv from '../components/BaixarCv.astro';
+import BarraCel from '../components/BarraCel.astro';
 import fonte from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
-const { titulo, descricao = perfil.resumo, tema = 'papel', topo } = Astro.props as { titulo?: string; descricao?: string; tema?: string; topo?: string };
+const { titulo, descricao = perfil.resumo, tema = 'papel', topo, cor } = Astro.props as { cor?: string; titulo?: string; descricao?: string; tema?: string; topo?: string };
 const t = titulo ? `${titulo} | ${perfil.nome}` : `${perfil.nome} | ${perfil.cargo}`;
 const can = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 const og = Astro.site ? new URL('/og.png', Astro.site).href : '/og.png';
@@ -25,7 +28,7 @@ const menu = [['Início', '/'], ['Projetos', '/projetos/'], ['Sobre', '/#sobre']
     <meta name="description" content={descricao} />
     {can && <link rel="canonical" href={can} />}
     <meta property="og:type" content="website" /><meta property="og:locale" content="pt_BR" /><meta property="og:title" content={t} /><meta property="og:description" content={descricao} /><meta property="og:image" content={og} />
-    <meta name="twitter:card" content="summary_large_image" /><meta name="theme-color" content={tema === 'papel' ? '#f1f1ee' : '#07080b'} />
+    <meta name="twitter:card" content="summary_large_image" /><meta name="theme-color" content={cor ?? (tema === 'papel' ? '#f2f2f7' : '#07080b')} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={fonte} as="font" type="font/woff2" crossorigin />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(pessoa)} />
@@ -48,10 +51,11 @@ const menu = [['Início', '/'], ['Projetos', '/projetos/'], ['Sobre', '/#sobre']
       <BaixarCv onde="rodape" />
       <p class="rodape-c">© {new Date().getFullYear()} {perfil.nomeCompleto || perfil.nome}</p>
     </footer>
-    <nav class="doca" aria-label="Principal"><button type="button" id="abre-menu" aria-expanded="false" aria-controls="menu"><Rola texto="Menu" /><span class="doca-sinal" aria-hidden="true"></span></button><a href="/#contato"><Rola texto="Contato" /></a></nav>
+    <BarraCel titulo={titulo} />
+    <nav class="doca" aria-label="Principal"><button type="button" id="abre-menu" aria-expanded="false" aria-controls="menu"><span class="d-abre"><Rola texto="Menu" /></span><span class="d-fecha">Fechar</span><span class="doca-sinal" aria-hidden="true"></span></button><a href="/#contato"><Rola texto="Contato" /></a></nav>
     <div id="menu" role="dialog" aria-modal="true" aria-label="Menu" hidden data-lenis-prevent>
       <div class="menu-foto">{existe(perfil.fotos.menu) && <img src={perfil.fotos.menu} alt="" width="1100" height="1300" loading="lazy" />}{import.meta.env.DEV && <span class="aviso-foto">sua foto aqui (menu)</span>}</div>
-      <div class="menu-lado"><button type="button" id="fecha-menu">Fechar</button><ul>{menu.map(([n, h]) => <li><a href={h} data-titulo={n}><Rola texto={n} /></a></li>)}</ul>
+      <div class="menu-lado"><button type="button" id="fecha-menu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>Fechar</button><ul>{menu.map(([n, h]) => <li><a href={h} data-titulo={n}><Rola texto={n} /></a></li>)}</ul>
         <div class="menu-cv"><p>Baixar currículo</p><a class="botao" href={cv.dev} download>Desenvolvimento</a><a class="botao" href={cv.suporte} download>Suporte e redes</a></div><div class="menu-pe"><a href={'mailto:' + c.email}>{c.email}</a>{zap && <a href={zap} rel="noopener">WhatsApp</a>}{c.linkedin && <a href={c.linkedin} rel="me noopener">LinkedIn</a>}{c.github && <a href={c.github} rel="me noopener">GitHub</a>}</div></div>
     </div>
     <script>import '../scripts/app.ts';</script>

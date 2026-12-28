@@ -2,9 +2,11 @@
 import { readdirSync } from 'node:fs';
 import Base from '../layouts/Base.astro';
 import Quadro from '../components/Quadro.astro';
-import Lista from '../components/Lista.astro';
+import Faixas from '../components/Faixas.astro';
 import Contato from '../components/Contato.astro';
 import Dica from '../components/Dica.astro';
+import ProjetosCel from '../components/ProjetosCel.astro';
+import HabilidadesCel from '../components/HabilidadesCel.astro';
 import { perfil, telasDe, legendaDe, tamTitulo, cv, existe } from '../lib/dados';
 const dest = perfil.projetos.filter((p) => p.destaque);
 const dev = import.meta.env.DEV;
@@ -20,15 +22,15 @@ const situa = 'Sistemas, aplicativos e sites que eu toco, e as áreas em que tra
 const mais = new Intl.ListFormat('pt-BR').format(perfil.projetos.filter((p) => !p.destaque).map((p) => p.nome));
 const grupos = [['No dia a dia', perfil.competencias.pratica], ['Nos projetos', perfil.competencias.projetos]] as const;
 ---
-<Base>
-  <section class="abertura" data-abertura>
+<Base cor="#1f4bff">
+  <section class="abertura" id="inicio" data-abertura>
     <div class="fixo">
       <div class="capa">
         <div class="muro" aria-hidden="true"><div class="plano">{muro.map((col, k) => <div class:list={['coluna', col[0].startsWith('tento') && 'fina']} data-v={k % 2 ? -1 : 1}><div class="fita">{[...col, ...col].map((n) => <div class="peca" style={`--c:${tons[n.split('-')[0]]}`}><img src={`/muro/${n}.webp`} alt="" width={n.startsWith('tento') ? 420 : 860} height={alturas[n] ?? 538} decoding="async" /></div>)}</div></div>)}</div></div>
         <div class="capa-txt">
           <h1><span class="c-nome"><span>Lucas</span> <span>Costa</span></span><span class="c-cargo">{perfil.cargo}</span></h1>
           <p>{perfil.resumo}</p>
-          <div class="capa-bot"><a class="botao" href="/#projetos">Ver projetos</a><span class="cv-rot" id="cv-rot">Baixar currículo</span><a class="botao leve" href={cv.dev} download aria-describedby="cv-rot">Desenvolvimento</a><a class="botao leve" href={cv.suporte} download aria-describedby="cv-rot">Suporte e redes</a></div>
+          <div class="capa-bot"><a class="botao" href="/#projetos">Ver projetos</a><button class="botao leve so-cel" type="button" popovertarget="folha-cv">Baixar currículo</button><span class="cv-rot" id="cv-rot">Baixar currículo</span><a class="botao leve" href={cv.dev} download aria-describedby="cv-rot">Desenvolvimento</a><a class="botao leve" href={cv.suporte} download aria-describedby="cv-rot">Suporte e redes</a></div>
         </div>
         <Dica mouse="Role para conhecer" toque="Deslize para cima" />
         <p class="muro-leg">Meus projetos. Sistemas com dados fictícios</p>
@@ -37,6 +39,7 @@ const grupos = [['No dia a dia', perfil.competencias.pratica], ['Nos projetos', 
   </section>
 
   <section class="oficio" id="oficio" data-oficio data-escuro aria-labelledby="t-oficio">
+    <HabilidadesCel itens={perfil.camadas.map((c, i) => ({ ...c, pasta: pecas[i][0], cor: pecas[i][1], n: etapas(pecas[i][0]), fim: fim(pecas[i][0]) }))} />
     <div class="hab"><div class="hab-in">
       <h2 id="t-oficio">Minhas habilidades</h2>
       <p>{perfil.frase.replace(/\.$/, '')}: as cinco partes do trabalho que eu faço.</p>
@@ -50,6 +53,7 @@ const grupos = [['No dia a dia', perfil.competencias.pratica], ['Nos projetos', 
 
   <section class="papel galeria" id="projetos" data-galeria aria-labelledby="t-projetos">
     <div class="gal-topo"><h2>Projetos</h2><p>{situa}</p></div>
+    <ProjetosCel />
     <div class="fixo"><div class="trilha" tabindex="-1">
       <div class="painel intro"><h2 id="t-projetos">Projetos</h2><p class="frase">{situa}</p></div>
       {dest.map((p) => { const ts = telasDe(p.slug), cel = ts[0]?.tipo === 'celular', vid = ts[0]?.tipo === 'video'; const tam = tamTitulo(p.nome, 8.8, 84); return (
@@ -62,7 +66,7 @@ const grupos = [['No dia a dia', perfil.competencias.pratica], ['Nos projetos', 
     </div></div>
   </section>
 
-  <section class="papel lista-sec" id="todos"><h2 class="titulo2">Todos os projetos</h2><Lista /></section>
+  <section class="papel lista-sec" id="todos"><h2 class="titulo2">Todos os projetos</h2><Faixas /></section>
 
   <section class="metodo" data-metodo>
     <div class="metodo-topo"><h2 class="titulo2">Como eu trabalho</h2><p class="frase" data-sobe>{perfil.sobre[2]}</p></div>
@@ -75,13 +79,14 @@ const grupos = [['No dia a dia', perfil.competencias.pratica], ['Nos projetos', 
       <div class="sobre-txt"><h2 class="titulo2" id="t-sobre" data-sobe>Sobre mim</h2><p class="frase" data-sobe>{perfil.sobre[0]}</p><p class="frase" data-sobe>{perfil.sobre[1]}</p><p class="sobre-pe" data-sobe>{perfil.cidade}, MG. {perfil.disponibilidade}.</p></div>
     </section>
     <section class="traj" data-traj aria-labelledby="t-traj">
-      <h2 class="titulo2" id="t-traj">Minha<br />trajetória</h2>
+      <h2 class="titulo2" id="t-traj">Minha <br />trajetória</h2>
       <div class="traj-lin"><div class="traj-fio" aria-hidden="true"><i></i><b></b></div><ol>{perfil.trajetoria.map((m) => <li class:list={['marco', (m as any).futuro && 'futuro']} style={`--c:${m.cor}`}><span class="ano">{m.ano}</span><div><h3>{m.nome}</h3><p class="papel-m">{m.papel}</p>{m.texto && <p>{m.texto}</p>}</div></li>)}</ol></div>
     </section>
     <section class="vaga" data-vaga="dev">
       <h2 class="titulo2" data-sobe>Qual é a sua vaga?</h2>
       <div class="vaga-esc" role="group" aria-label="Tipo de vaga"><button type="button" data-v="dev" aria-pressed="true">Desenvolvimento de software</button><button type="button" data-v="suporte" aria-pressed="false">Suporte, redes e infraestrutura</button></div>
       <div class="vaga-grade">{grupos.map(([t, l]) => <div class="grupo"><h3>{t}</h3><ul>{l.map((i) => <li data-t={tag(i)}>{i}</li>)}</ul></div>)}</div>
+      <button class="vaga-mais so-cel" type="button" data-mais aria-expanded="false">Ver todas as habilidades</button>
       <div class="vaga-pe"><a class="botao" data-cv data-dev={cv.dev} data-suporte={cv.suporte} href={cv.dev} download>Baixar currículo</a><p>Nos projetos, defini as regras, conduzi e testei. O desenvolvimento usa Claude Code e Codex.</p></div>
     </section>
   </div>

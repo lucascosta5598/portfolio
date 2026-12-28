@@ -70,7 +70,7 @@ export interface Massa { x: number; y: number; w: number; h: number; r: number; 
 export interface Fio { a: [number, number]; b: [number, number]; ra: number; rm: number; rb: number; curva: number; cor: Cor; f: number }
 export interface Manto { x: number; y: number; w: number; h: number; r: number; desce: number; solta: number; onda: number; cor: Cor; f: number }
 export const rgb = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255) as Cor;
-export function criaGosma(tela: HTMLCanvasElement, imgs: HTMLImageElement[], cores: string[], falhou: () => void) {
+export function criaGosma(tela: HTMLCanvasElement, imgs: HTMLImageElement[], cores: string[], falhou: () => void, fino = false) {
   const gl = tela.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, powerPreference: 'high-performance' }); if (!gl) return null;
   const sh = (tipo: number, src: string) => { const s = gl.createShader(tipo)!; gl.shaderSource(s, src); gl.compileShader(s); return s; }, pr = gl.createProgram()!;
   gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr);
@@ -88,7 +88,7 @@ export function criaGosma(tela: HTMLCanvasElement, imgs: HTMLImageElement[], cor
   imgs.forEach((im) => { if (!im.complete) im.addEventListener('load', () => { if (prop) monta(); }, { once: true }); });
   const X = new Float32Array(MAXC * 4), Y = X.slice(), Z = X.slice(), F = new Float32Array(MAXF * 4), G = F.slice(), Q = F.slice();
   const eu = {
-    tamanho(w: number, h: number, p: number) { W = w; H = h; D = Math.min(devicePixelRatio || 1, imgs.length ? 1.5 : 1) * corte; tela.width = Math.round(W * D); tela.height = Math.round(H * D); gl.viewport(0, 0, tela.width, tela.height); if (Math.abs(p - prop) > .002) { prop = p; monta(); } },
+    tamanho(w: number, h: number, p: number) { W = w; H = h; D = Math.min(devicePixelRatio || 1, imgs.length || fino ? 1.5 : 1) * corte; tela.width = Math.round(W * D); tela.height = Math.round(H * D); gl.viewport(0, 0, tela.width, tela.height); if (Math.abs(p - prop) > .002) { prop = p; monta(); } },
     // aparelho fraco: desenha com menos pontos até a rolagem ficar lisa
     ritmo(dt: number) { if (dt > 200) return; media += (dt - media) * .08; if (++conta > 24 && media > 21 && corte > .5) { corte = Math.max(.5, corte * .8); conta = 0; media = 16; eu.tamanho(W, H, prop); } },
     pinta(t: number, ms: Massa[], fs: Fio[], mt: Manto | null = null) {

@@ -1,0 +1,14 @@
+---
+// Todos os projetos no computador: uma faixa por projeto. A faixa com o mouse, o foco ou o toque abre e mostra a tela.
+import Quadro from './Quadro.astro';
+import Conversa from './Conversa.astro';
+import { perfil, telasDe } from '../lib/dados';
+const fundo: Record<string, string> = { nexotrader: '#0a7f58', 'ayco-traker': '#17824a' };
+---
+<div class="faixas" data-faixas>{perfil.projetos.map((p, i) => { const ts = telasDe(p.slug), v = ts.slice(0, ts[0]?.tipo === 'celular' ? 3 : 1); return (
+  <a href={`/projetos/${p.slug}/`} data-titulo={p.nome} class:list={[!i && 'on']} style={`--cor:${fundo[p.slug] ?? p.cor};--txt:${(p as any).corClara ? '#07080b' : '#fff'}`}>
+    <span class="fx-nome" aria-hidden="true">{p.nome}</span>
+    <div class="fx-in"><div class="fx-txt"><h3>{p.nome}</h3><p>{p.chamada}</p></div>
+      <div class="fx-tela">{p.slug === 'ayco-traker' ? <Conversa /> : v.map((t) => <Quadro tela={t} titulo={p.nome} tam="46vw" />)}</div>
+      <div class="fx-pe"><span>{p.tipo}. {p.status}.</span><b>{(p as any).servico ? 'Ver o que eu faço' : 'Ver o projeto'}</b></div></div>
+  </a>); })}</div>
