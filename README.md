@@ -1,6 +1,8 @@
-![Portfólio](capa.png)
+[![Portfólio](capa.png)](https://lucas-costa-dev.netlify.app)
 
 # Portfólio
+
+**No ar:** [lucas-costa-dev.netlify.app](https://lucas-costa-dev.netlify.app)
 
 Meu site pessoal. Conforme a pessoa rola, uma gosma colorida desce do alto da tela e monta cada habilidade em 3D.
 
